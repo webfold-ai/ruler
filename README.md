@@ -1,18 +1,15 @@
 # ruler
 
-> **Status: research build.** This code is not production-ready. It is being hardened toward a production release, and interfaces, formats and results may change without notice.
+A Rust library that breaks text into lines and finds the character under a given pixel position, using glyph widths you provide.
 
-Prepared text geometry for repeated line breaking and caret hit testing. Provide glyph advances once,
-then reuse the prepared layout index at different widths. Ruler is a geometry kernel, not a complete
-typography engine.
+## Status
 
-It is a Rust crate with no dependencies and `#![forbid(unsafe_code)]`. Source:
-<https://github.com/webfold-ai/ruler>.
+Research preview, version 0.1.0. It is not on crates.io (`publish = false`) and has had no release or outside users. The API is small and is tested against a simple reference implementation. Expect breaking changes. Source: <https://github.com/webfold-ai/ruler>.
 
-> **Status: 0.1.0, unpublished (`publish = false`).** The API is small and tested against a
-> naive reference, but it has had no external users and no release yet. Expect breaking changes.
+## What it does
 
-## What it provides
+You give ruler the width of each glyph once. It builds an index. After that you can re-flow the text at a new width without measuring again, and ask which glyph sits at a given x position on a line. It is a geometry kernel, not a complete typography engine. It has no dependencies and uses `#![forbid(unsafe_code)]`.
+
 
 | Item | What it does | Where |
 |---|---|---|
@@ -27,7 +24,9 @@ It is a Rust crate with no dependencies and `#![forbid(unsafe_code)]`. Source:
 | `char_dir`, `bidi_visual_order`, `bidi_reorder` | Reduced bidi: an LTR base, with each maximal RTL run reversed. | `src/lib.rs` |
 | `pdf_base14` | Helvetica advance widths for printable ASCII, and `boxes(text, font_size)`. | `src/pdf_base14.rs` |
 
-Example (this is also the crate-level doctest):
+## Quick start
+
+This is also the crate-level doctest, which `cargo test` runs:
 
 ```rust
 use ruler::{Box, Ruler};
@@ -65,7 +64,7 @@ Cost: `prepare` is O(n + total px) in time and memory, where n is the number of 
 `break_after`, `line` and `glyph_at_x` are O(1) each, and `lines(w)` is O(number of lines). Reflowing
 at a new width reuses the same `Ruler`.
 
-## Limits
+## Scope and non-goals
 
 - **Greedy, not optimal.** Breaks are chosen first-fit. The crate does not minimise total badness or
   do Knuth–Plass paragraph optimisation.
@@ -117,18 +116,13 @@ cargo +nightly fuzz run fuzz_text   --fuzz-dir fuzz -- -max_total_time=120
 
 These need nightly and `cargo-fuzz`. CI runs them (see `.github/workflows/fuzz.yml`).
 
-## Security
-
-Text that comes from outside is untrusted input. See [SECURITY.md](SECURITY.md) for how to report a
-vulnerability and for the supported versions. The dependency policy is in `deny.toml`, and the
-supply-chain setup is described in [docs/SUPPLY-CHAIN.md](docs/SUPPLY-CHAIN.md).
-
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Contributors are
 listed in [CONTRIBUTORS.md](CONTRIBUTORS.md). Release notes are in [CHANGELOG.md](CHANGELOG.md).
 
-## License
+
+## Licence
 
 Licensed under either of
 
@@ -136,3 +130,11 @@ Licensed under either of
 - MIT license ([LICENSE-MIT](LICENSE-MIT))
 
 at your option.
+
+## Attribution
+
+The line-fit ratio follows the Knuth–Plass definition. The Helvetica widths come from the Adobe font metrics (AFM) table. Contributors are listed in [CONTRIBUTORS.md](CONTRIBUTORS.md).
+
+## Security contact
+
+Report vulnerabilities privately. See [SECURITY.md](SECURITY.md). Do not open a public issue. Text that comes from outside is untrusted input.
