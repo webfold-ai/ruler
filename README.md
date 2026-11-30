@@ -1,5 +1,7 @@
 # ruler
 
+![ruler](assets/social-card.png)
+
 A Rust library that breaks text into lines and finds the character under a given pixel position, using glyph widths you provide.
 
 ## Status
